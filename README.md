@@ -13,7 +13,9 @@ TPanel is a Manifest V3 browser extension for Chrome, Edge, and Brave that reads
    - Shows the live `✨ Auto: <Language>` or `✨ Page: <Language>` badge (with `↻` rescan and manual language override).
    - Click **🌐 Page** to translate an entire webpage into your language (with live `%` progress and one-click **✓ Restore**), or highlight any text on any page to use the floating **🌐 Translate** bubble.
    - Expand **Translate ▾** for a quick two-way translator with **Auto-Detect**, **Swap (`⇄`)**, **Grab selected page text**, **Copy**, and **Insert in chat**.
-4. **Works out of the box**: Uses free instant Google Translate by default with zero setup. Optionally add a **Gemini**, **OpenAI**, or **DeepL** API key in the extension popup for context-aware translations.
+4. **Chat mode for any app** (`Ctrl+Shift+1`): on a site TPanel doesn't recognise as a chat (an intranet, a CRM, a support desk…), press the shortcut or click **💬 Chat mode for this tab** in the popup. TPanel treats the box you're typing in as the chat input, reads the messages around it to find the language, and auto-translates when you pause, even if TPanel is switched off for that site. Press the shortcut again to stop.
+5. **Quick translate in the popup**: type or paste anything into the toolbar popup and it's translated on any tab, including browser pages where extensions can't run. Copy it, or insert it into the page's message box.
+6. **Works out of the box**: Uses free instant Google Translate by default with zero setup. Optionally add a **Gemini**, **OpenAI**, or **DeepL** API key in the extension popup for context-aware translations.
 
 ## Install in Chrome / Edge / Brave (Unpacked)
 
@@ -26,6 +28,9 @@ On first install, TPanel opens the interactive **Live Chat Playground** (`demo/c
 
 ## Keyboard Shortcuts
 
+Change any of them at `chrome://extensions/shortcuts` (or the **Change shortcuts** link in the popup). The browser leaves a shortcut unset if it clashes with one of its own.
+
+- `Ctrl+Shift+1` — Chat mode: treat the current tab as a chat and translate what you type
 - `Alt+Shift+T` — Show / hide the Top Translating Panel
 - `Alt+Shift+Y` — Translate the active chatbox immediately
 

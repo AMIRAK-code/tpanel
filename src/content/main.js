@@ -9,6 +9,15 @@
   root.__tpanelBootstrapped = true;
 
   const { Languages, Storage, LangDetect, ChatScanner, TextReplacer, InlineOverlay, TopPanel, InputController, PageTranslator } = TPanel;
+
+  // The extension can be injected into a tab that still shows UI from a previous (reloaded) version: clear it.
+  if (!root.TPANEL_STANDALONE) {
+    try {
+      doc.querySelectorAll('#tpanel-top-host, #tpanel-inline-host').forEach((n) => n.remove());
+    } catch (_) {}
+  }
+  /** False once the extension is reloaded/removed and this copy is orphaned. */
+  const alive = () => !!root.TPANEL_STANDALONE || Storage.isExtensionContextValid();
   const isTop = (() => {
     try {
       return root.top === root.self;
@@ -22,6 +31,8 @@
   let panel = null;
   let lastScan = { lang: '', confidence: 0, sampleText: '', incomingMessages: [] };
   let lastReported = '';
+  /** Chat mode (Ctrl+Shift+1 by default): treat this tab as a chat and translate typing regardless of the on/off switches. */
+  let chatMode = false;
 
   // -------------------------------------------------------------------------
   // Translation transport: background service worker, or direct (standalone demo).
@@ -87,7 +98,8 @@
       detectedSample: lastScan.sampleText,
       targetLangMode: settings.targetLangMode,
       manualTargetLang: settings.manualTargetLang,
-      activeOnSite: Storage.isHostEnabled(hostname, settings)
+      activeOnSite: chatMode || Storage.isHostEnabled(hostname, settings),
+      chatMode
     };
     const key = JSON.stringify(payload);
     if (key === lastReported) return;
@@ -103,7 +115,8 @@
     InlineOverlay,
     LangDetect,
     Languages,
-    getSettings: () => settings,
+    getSettings: () => (alive() ? settings : Object.assign({}, settings, { enabled: false })),
+    isForced: () => chatMode && alive(),
     translate,
     scan: (el) => scan(el),
     hostname,
@@ -138,7 +151,7 @@
 
   function ensurePanel() {
     if (!isTop) return;
-    const want = Storage.isHostEnabled(hostname, settings);
+    const want = alive() && (chatMode || Storage.isHostEnabled(hostname, settings));
     if (want && !panel) {
       panel = TopPanel.mount({
         getSettings: () => settings,
@@ -185,9 +198,89 @@
     moTimer = setTimeout(() => {
       moTimer = null;
       lastScanAt = Date.now();
-      if (!Storage.isHostEnabled(hostname, settings)) return;
+      if (!chatMode && !Storage.isHostEnabled(hostname, settings)) return;
       scan();
     }, wait);
+  }
+
+  // -------------------------------------------------------------------------
+  // Chat mode: "this tab is a chat". Picks the box you're typing in (or the most
+  // chat-like box on the page), reads the messages around it, and auto-translates.
+  // -------------------------------------------------------------------------
+  function frameLeads() {
+    // The frame the user is in leads; the top frame leads when focus isn't inside an iframe.
+    let focused = false;
+    try {
+      focused = doc.hasFocus();
+    } catch (_) {}
+    if (!isTop) return focused;
+    const ae = doc.activeElement;
+    return !(focused && ae && /^(IFRAME|FRAME)$/.test(ae.tagName));
+  }
+
+  function pickChatInput() {
+    const ae = doc.activeElement;
+    if (ae) {
+      const r = TextReplacer.getEditableRoot(ae);
+      if (r && TextReplacer.isSupportedInput(r)) return r;
+    }
+    const last = controller.getLastInput();
+    if (last && doc.documentElement.contains(last)) return last;
+    try {
+      const best = ChatScanner.findBestInput(doc);
+      if (best && TextReplacer.isSupportedInput(best)) return best;
+    } catch (_) {}
+    return null;
+  }
+
+  function setChatMode(on, shortcut) {
+    chatMode = !!on;
+    const stopHint = shortcut ? `Press ${shortcut} to stop.` : 'Turn it off from the TPanel popup.';
+    const lead = frameLeads();
+    if (chatMode && lead) {
+      const el = pickChatInput();
+      if (el) {
+        controller.setLastInput(el);
+        setTimeout(() => {
+          try {
+            el.focus();
+            TextReplacer.placeCaretAtEnd(el);
+          } catch (_) {}
+        }, 150);
+      }
+      const res = scan(el || undefined);
+      const lang = settings.targetLangMode === 'manual' ? settings.manualTargetLang : res && res.lang;
+      if (!el) {
+        InlineOverlay.showNotice('Chat mode on', 'Click into the message box and start typing. TPanel will translate when you pause.', { durationMs: 6000 });
+      } else if (lang && Languages.areSameLanguage(lang, settings.nativeLang)) {
+        InlineOverlay.showNotice(
+          'Chat mode on',
+          `This chat looks like it's in ${Languages.getLanguageName(lang)}, your own language, so nothing gets translated. Pick a language under “Translate my messages to” in the TPanel popup.`,
+          { durationMs: 8000 }
+        );
+      } else if (lang) {
+        InlineOverlay.showNotice('Chat mode on', `What you type here is translated to ${Languages.getLanguageName(lang)} when you pause. ${stopHint}`);
+      } else {
+        InlineOverlay.showNotice('Chat mode on', "Couldn't detect the chat language yet: pick one with “Translate my messages to” in the TPanel popup.", { durationMs: 7000 });
+      }
+    } else if (!chatMode && lead) {
+      InlineOverlay.showNotice('Chat mode off', 'Back to your normal TPanel settings for this site.', { off: true, durationMs: 2500 });
+    }
+    ensurePanel();
+    if (panel) panel.update(lastScan);
+    reportState();
+  }
+
+  async function insertIntoChat(text) {
+    const el = pickChatInput();
+    if (!el) return false;
+    controller.markApplied(el, text);
+    await TextReplacer.insertIntoInput(el, text);
+    controller.markApplied(el, text);
+    try {
+      el.focus();
+    } catch (_) {}
+    return true;
   }
 
   function startObservers() {
@@ -203,7 +296,16 @@
       mo.observe(doc.body || doc.documentElement, { childList: true, subtree: true, characterData: true });
     } catch (_) {}
     let lastHref = root.location.href;
-    setInterval(() => {
+    const tick = setInterval(() => {
+      if (!alive()) {
+        // Extension reloaded or removed: this copy is orphaned. Remove its UI so a fresh copy can take over.
+        clearInterval(tick);
+        chatMode = false;
+        if (panel) panel.destroy();
+        panel = null;
+        InlineOverlay.destroy();
+        return;
+      }
       if (root.location.href !== lastHref) {
         lastHref = root.location.href;
         lastScan = { lang: '', confidence: 0, sampleText: '', incomingMessages: [] };
@@ -224,8 +326,23 @@
         if (el && doc.hasFocus()) controller.forceTranslate(el);
         return false;
       }
+      if (type === 'TOGGLE_CHAT_MODE') {
+        // Every frame switches; the sender passes an explicit state so all frames agree.
+        const p = (msg && msg.payload) || {};
+        setChatMode(typeof p.on === 'boolean' ? p.on : !chatMode, p.shortcut || '');
+        if (isTop) sendResponse({ ok: true, data: status() });
+        return false;
+      }
       if (!isTop) return false; // only the top frame answers status requests
       switch (type) {
+        case 'PING':
+          sendResponse({ ok: true });
+          return false;
+        case 'INSERT_INTO_CHAT':
+          insertIntoChat(String((msg.payload && msg.payload.text) || '')).then((ok) =>
+            sendResponse(ok ? { ok: true } : { ok: false, error: 'No message box found on this page' })
+          );
+          return true;
         case 'GET_PAGE_STATUS':
           sendResponse({ ok: true, data: status() });
           return false;
@@ -266,7 +383,8 @@
       detectedConfidence: lastScan.confidence,
       effectiveTargetLang: effective || '',
       panelVisible: !!panel && settings.showTopPanel !== false,
-      autoTranslateEnabled: settings.enabled && settings.autoTranslateInput,
+      autoTranslateEnabled: chatMode || (settings.enabled && settings.autoTranslateInput),
+      chatMode,
       pageTranslated: PageTranslator ? PageTranslator.isPageTranslated() : false,
       hostname
     };

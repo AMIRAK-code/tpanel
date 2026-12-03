@@ -18,6 +18,25 @@
     </label>
   </header>
 
+  <section class="card qt">
+    <div class="lbl-row">
+      <span class="lbl">Quick translate</span>
+      <span class="muted small" id="qtDetected"></span>
+    </div>
+    <textarea id="qtIn" rows="3" placeholder="Type or paste anything: it's translated when you pause (Ctrl+Enter for now)"></textarea>
+    <div class="qt-row">
+      <span class="muted">into</span>
+      <select id="qtTarget"></select>
+      <button id="qtSwap" class="ghost icon" title="Swap: translate the result back">⇄</button>
+    </div>
+    <div class="qt-out" id="qtOut" aria-live="polite"></div>
+    <div class="btn-row">
+      <button id="qtCopy" class="ghost" disabled>Copy</button>
+      <button id="qtInsert" class="ghost" disabled title="Put the translation in this page's message box">Insert in chat</button>
+      <span id="qtMsg" class="muted small"></span>
+    </div>
+  </section>
+
   <section class="card status">
     <div class="status-row">
       <span class="dot" id="statusDot"></span>
@@ -26,11 +45,12 @@
         <div class="muted" id="statusSample"></div>
       </div>
     </div>
+    <button id="chatMode" class="chat-btn" title="Treat this tab as a chat and translate what you type"><span id="chatModeLabel">💬 Chat mode for this tab</span><span class="kbd-hint" id="chatModeKey"></span></button>
     <div class="btn-row">
-      <button id="translatePage" class="ghost">🌐 Translate page</button>
-      <button id="rescan" class="ghost">↻ Rescan</button>
-      <button id="togglePanel" class="ghost">▤ Top panel</button>
-      <button id="translateNow" class="ghost" title="Alt+Shift+Y">⚡ Translate input</button>
+      <button id="translatePage" class="ghost page-only">🌐 Translate page</button>
+      <button id="rescan" class="ghost page-only">↻ Rescan</button>
+      <button id="togglePanel" class="ghost page-only">▤ Top panel</button>
+      <button id="translateNow" class="ghost page-only">⚡ Translate input</button>
     </div>
   </section>
 
@@ -108,7 +128,8 @@
   </section>
 
   <button id="openPlayground" class="primary wide">💬 Open Live Chat Playground</button>
-  <p class="muted small center">Shortcuts: <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> panel · <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd> translate now</p>
+  <p class="muted small center" id="shortcuts">Shortcuts: <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> chat mode · <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> panel · <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd> translate now</p>
+  <p class="muted small center"><a href="#" id="editShortcuts">Change shortcuts</a></p>
 
   <script src="../shared/languages.js"></script>
   <script src="../shared/storage.js"></script>

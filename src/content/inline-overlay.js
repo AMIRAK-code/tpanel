@@ -27,6 +27,12 @@
     @keyframes spin { to { transform: rotate(360deg); } }
     @keyframes pop { from { transform: translateY(4px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
     @keyframes shimmer { to { transform: translateX(100%); } }
+    .notice { position: fixed; left: 50%; top: 64px; transform: translateX(-50%); font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; max-width: min(560px, calc(100vw - 24px));
+          display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; line-height: 1.35;
+          color: #e2e8f0; background: rgba(15, 23, 42, .94); border: 1px solid rgba(148,163,184,.25); box-shadow: 0 12px 30px rgba(2,6,23,.4);
+          pointer-events: auto; animation: pop .16s ease-out; }
+    .notice .tag { flex: none; padding: 3px 8px; border-radius: 999px; font-size: 11.5px; color: #fff; background: linear-gradient(135deg, #059669, #0d9488); }
+    .notice.off .tag { background: #475569; }
   `;
 
   let host = null;
@@ -155,7 +161,32 @@
     return currentMode;
   }
 
-  const api = { showLoading, showTranslatedDone, showError, hide, getMode };
+  /** Bottom-centre notice (e.g. chat mode on/off); independent of the input pills. */
+  let noticeEl = null;
+  let noticeTimer = null;
+  function showNotice(tag, message, opts) {
+    ensureHost();
+    if (noticeTimer) clearTimeout(noticeTimer);
+    if (noticeEl && noticeEl.parentNode) noticeEl.parentNode.removeChild(noticeEl);
+    noticeEl = el('div', 'notice' + (opts && opts.off ? ' off' : ''));
+    noticeEl.appendChild(el('span', 'tag', tag));
+    noticeEl.appendChild(el('span', '', message));
+    layer.parentNode.appendChild(noticeEl); // shadow root: survives clear() of the pill layer
+    noticeTimer = setTimeout(() => {
+      if (noticeEl && noticeEl.parentNode) noticeEl.parentNode.removeChild(noticeEl);
+      noticeEl = null;
+    }, (opts && opts.durationMs) || 4500);
+  }
+
+  /** Remove this instance's UI (used when the extension context dies). */
+  function destroy() {
+    hide();
+    if (host && host.parentNode) host.parentNode.removeChild(host);
+    host = null;
+    layer = null;
+  }
+
+  const api = { showLoading, showTranslatedDone, showError, showNotice, hide, getMode, destroy };
   TPanel.InlineOverlay = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

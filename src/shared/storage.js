@@ -21,7 +21,8 @@
     openaiApiKey: '',
     openaiModel: 'gpt-4o-mini',
     deeplApiKey: '',
-    disabledHosts: []
+    disabledHosts: [],
+    quickTargetLang: ''
   });
 
   const memoryStore = { settings: {} };

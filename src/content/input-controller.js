@@ -17,6 +17,7 @@
    *  - scan(el): { lang, confidence, incomingMessages, sampleText }
    *  - hostname: string
    *  - allowUntrusted: boolean (demo/tests)
+   *  - isForced(): boolean (optional) — chat mode: translate regardless of the enable switches
    *  - setTimeout / clearTimeout (optional, for tests)
    *  - onTranslated(info) (optional)
    */
@@ -50,6 +51,8 @@
     }
 
     function enabledFor(settings, force) {
+      // Chat mode (hotkey) treats this tab as a chat: translate even if TPanel or this site is switched off.
+      if (d.isForced && d.isForced()) return true;
       if (!settings || !settings.enabled) return false;
       if (d.hostname && (settings.disabledHosts || []).includes(d.hostname)) return false;
       return force || settings.autoTranslateInput;

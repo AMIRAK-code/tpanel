@@ -4,7 +4,7 @@
   "short_name": "TPanel",
   "version": "1.0.0",
   "description": "Reads the chat screen, detects your partner's language, and auto-translates what you type after you pause. Includes a top translating panel with auto-detect.",
-  "permissions": ["storage", "activeTab"],
+  "permissions": ["storage", "activeTab", "scripting"],
   "host_permissions": ["<all_urls>"],
   "background": {
     "service_worker": "src/background/service-worker.js"
@@ -52,6 +52,10 @@
     "translate-now": {
       "suggested_key": { "default": "Alt+Shift+Y" },
       "description": "Translate the focused chatbox now"
+    },
+    "chat-mode": {
+      "suggested_key": { "default": "Ctrl+Shift+1" },
+      "description": "Chat mode: treat this tab as a chat and translate what you type"
     }
   },
   "web_accessible_resources": [

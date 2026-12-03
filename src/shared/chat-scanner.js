@@ -272,7 +272,7 @@
     };
   }
 
-  const api = { scanChatScreen, classifyByGeometry, geometryExtract, EXTRACTORS, dedupeTail };
+  const api = { scanChatScreen, classifyByGeometry, geometryExtract, findBestInput, EXTRACTORS, dedupeTail };
   TPanel.ChatScanner = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

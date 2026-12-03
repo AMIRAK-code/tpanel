@@ -64,3 +64,12 @@ test('all JS files in src/, demo/, and tests/ pass node --check syntax validatio
     execFileSync(process.execPath, ['--check', file], { stdio: 'pipe' });
   }
 });
+
+test('manifest declares the chat-mode shortcut and the scripting permission it needs', () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
+  assert.ok(manifest.permissions.includes('scripting'), 'scripting permission is needed to inject into already-open tabs');
+  const cmd = manifest.commands && manifest.commands['chat-mode'];
+  assert.ok(cmd && cmd.suggested_key && cmd.suggested_key.default, 'chat-mode command with a default key');
+  const withKeys = Object.values(manifest.commands).filter((c) => c.suggested_key);
+  assert.ok(withKeys.length <= 4, 'Chrome allows at most 4 commands with suggested keys');
+});

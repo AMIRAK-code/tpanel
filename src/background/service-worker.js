@@ -53,7 +53,11 @@ function setBadge(tabId, state) {
   if (tabId == null) return;
   let text = '';
   let color = '#4f46e5';
-  if (!state.activeOnSite) {
+  if (state.chatMode) {
+    const lang = state.targetLangMode === 'manual' ? state.manualTargetLang : state.detectedChatLang;
+    text = Languages.getShortBadge(lang || '') || 'ON';
+    color = '#059669';
+  } else if (!state.activeOnSite) {
     text = 'OFF';
     color = '#64748b';
   } else {
@@ -65,6 +69,61 @@ function setBadge(tabId, state) {
     chrome.action.setBadgeText({ tabId, text });
     chrome.action.setBadgeBackgroundColor({ tabId, color });
   } catch (_) {}
+}
+
+// ---------------------------------------------------------------------------
+// Make sure TPanel runs in a tab. Tabs opened before the extension was
+// installed, updated or reloaded have no content script until they're
+// refreshed, so inject it on demand instead of showing "not available".
+// ---------------------------------------------------------------------------
+function sendToTab(tabId, msg, opts) {
+  return new Promise((resolve) => {
+    try {
+      chrome.tabs.sendMessage(tabId, msg, opts || {}, (resp) => {
+        void chrome.runtime.lastError;
+        resolve(resp || null);
+      });
+    } catch (_) {
+      resolve(null);
+    }
+  });
+}
+
+async function ensureInjected(tabId) {
+  if (tabId == null) return { ok: false, reason: 'no-tab' };
+  const ping = await sendToTab(tabId, { type: 'PING', payload: {} }, { frameId: 0 });
+  if (ping && ping.ok) return { ok: true, injected: false };
+  const files = (chrome.runtime.getManifest().content_scripts || [])[0].js;
+  try {
+    await chrome.scripting.executeScript({ target: { tabId, allFrames: true }, files });
+  } catch (e) {
+    // chrome://, the Web Store, the PDF viewer and similar pages don't allow extensions.
+    return { ok: false, reason: 'restricted', error: (e && e.message) || String(e) };
+  }
+  for (let i = 0; i < 10; i++) {
+    const again = await sendToTab(tabId, { type: 'PING', payload: {} }, { frameId: 0 });
+    if (again && again.ok) return { ok: true, injected: true };
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  return { ok: false, reason: 'no-response' };
+}
+
+async function toggleChatMode(tabId, on) {
+  const inj = await ensureInjected(tabId);
+  if (!inj.ok) return inj;
+  let next = on;
+  if (typeof next !== 'boolean') {
+    const st = await sendToTab(tabId, { type: 'GET_PAGE_STATUS', payload: {} }, { frameId: 0 });
+    next = !(st && st.ok && st.data && st.data.chatMode);
+  }
+  let shortcut = '';
+  try {
+    const cmds = await chrome.commands.getAll();
+    shortcut = ((cmds || []).find((c) => c.name === 'chat-mode') || {}).shortcut || '';
+  } catch (_) {}
+  // No frameId: every frame (chats often live in iframes) switches together.
+  const resp = await sendToTab(tabId, { type: 'TOGGLE_CHAT_MODE', payload: { on: next, shortcut } });
+  return { ok: true, chatMode: next, status: resp && resp.data };
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
@@ -83,6 +142,10 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       case 'REPORT_TAB_STATE':
         setBadge(sender && sender.tab && sender.tab.id, payload);
         return true;
+      case 'ENSURE_INJECTED':
+        return ensureInjected(payload.tabId);
+      case 'TOGGLE_CHAT_MODE':
+        return toggleChatMode(payload.tabId, payload.on);
       default:
         throw new Error('Unknown message type: ' + type);
     }
@@ -95,8 +158,14 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 chrome.commands.onCommand.addListener(async (command) => {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tab || tab.id == null) return;
+  if (command === 'chat-mode') {
+    await toggleChatMode(tab.id);
+    return;
+  }
   const type = command === 'toggle-top-panel' ? 'TOGGLE_TOP_PANEL' : command === 'translate-now' ? 'FORCE_TRANSLATE_ACTIVE' : null;
   if (!type) return;
+  const inj = await ensureInjected(tab.id);
+  if (!inj.ok) return;
   try {
     chrome.tabs.sendMessage(tab.id, { type, payload: {} }, () => void chrome.runtime.lastError);
   } catch (_) {}

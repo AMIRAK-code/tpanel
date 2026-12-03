@@ -83,7 +83,8 @@ function makeHarness(opts) {
     })),
     scan: o.scan || (() => ({ lang: 'it', confidence: 0.95, incomingMessages: ['Ciao! Come stai oggi?'] })),
     hostname: 'chat.example.com',
-    allowUntrusted: true
+    allowUntrusted: true,
+    isForced: o.isForced
   });
 
   return {
@@ -215,4 +216,33 @@ test('InputController pauses during IME composition', async () => {
   h.ctrl.handleCompositionEnd(h.el, { isTrusted: true });
   await wait(240);
   assert.equal(h.el.value, 'Ciao, come stai?');
+});
+
+test('InputController does nothing on a switched-off site without chat mode', async () => {
+  const h = makeHarness({ settings: { disabledHosts: ['chat.example.com'] } });
+  h.el.value = 'Hello how are you doing?';
+  h.ctrl.handleInput(h.el, { isTrusted: true });
+  await wait(240);
+  assert.equal(h.el.value, 'Hello how are you doing?');
+  assert.equal(h.isSelected(), false);
+});
+
+test('InputController chat mode translates even when TPanel, the site and auto-translate are off', async () => {
+  let chatMode = true;
+  const h = makeHarness({
+    settings: { enabled: false, autoTranslateInput: false, disabledHosts: ['chat.example.com'] },
+    isForced: () => chatMode
+  });
+  h.el.value = 'Hello how are you doing?';
+  h.ctrl.handleInput(h.el, { isTrusted: true });
+  await wait(240);
+  assert.equal(h.el.value, 'Ciao, come stai?');
+  assert.ok(h.events.includes('showTranslatedDone:en->it'));
+
+  // switching chat mode off returns to the user's settings (all off here)
+  chatMode = false;
+  h.el.value = 'See you tomorrow then';
+  h.ctrl.handleInput(h.el, { isTrusted: true });
+  await wait(240);
+  assert.equal(h.el.value, 'See you tomorrow then');
 });
