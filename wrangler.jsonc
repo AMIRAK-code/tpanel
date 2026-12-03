@@ -1,11 +1,15 @@
 {
-  // TPanel landing page — static-assets Cloudflare Worker.
+  // TPanel landing page — static assets on a Cloudflare Worker.
   // Deploy: npx wrangler deploy
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tpanel-landing",
+  "main": "worker/index.js",
   "compatibility_date": "2026-11-01",
   "assets": {
-    "directory": "./site"
+    "directory": "./site",
+    "binding": "ASSETS",
+    // Only the film files go through the Worker (for HTTP Range / Safari playback).
+    "run_worker_first": ["/assets/*.mp4", "/assets/*.webm"]
   },
   "routes": [
     { "pattern": "tpanel.assist365.app", "custom_domain": true }
