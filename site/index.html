@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TPanel — Live Chat Auto-Translator</title>
+  <meta name="description" content="TPanel reads your chat, detects your partner's language, and translates what you type the moment you pause. Free browser extension for Chrome, Edge and Brave." />
+  <meta name="theme-color" content="#0b0d1a" />
+  <link rel="icon" href="assets/icon-32.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="brand" href="#top" aria-label="TPanel home">
+      <img src="assets/icon-128.png" alt="" width="28" height="28" />
+      <span>TPanel</span>
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#how">How it works</a>
+      <a href="#panel">Top panel</a>
+      <a href="#film">Film</a>
+      <a href="#install">Install</a>
+    </nav>
+    <a class="btn btn-small" href="#install">Get TPanel</a>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="live-dot"></span> Browser extension · Manifest V3</p>
+        <h1 class="hero-title">
+          <span class="line">Talk to</span>
+          <span class="line rotor" aria-label="anyone">
+            <span class="rotor-word is-active">anyone.</span>
+            <span class="rotor-word">chiunque.</span>
+            <span class="rotor-word">cualquiera.</span>
+            <span class="rotor-word">誰とでも。</span>
+            <span class="rotor-word">n'importe qui.</span>
+          </span>
+          <span class="line muted-line">In their language.</span>
+        </h1>
+        <p class="lede">TPanel reads the chat on your screen, detects the language your partner writes in, and translates what you type <em>the moment you pause</em>, right inside the chatbox. Read it, press Enter, done.</p>
+        <div class="cta-row">
+          <a class="btn" href="#install">Install for free <span aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost" href="#film"><span class="play" aria-hidden="true"></span> Watch the film</a>
+        </div>
+        <ul class="hero-meta">
+          <li>Chrome · Edge · Brave</li>
+          <li>No account, no setup</li>
+          <li>MIT licensed</li>
+        </ul>
+      </div>
+
+      <!-- Live mock demo -->
+      <div class="stage" aria-label="Animated demo of TPanel translating a chat message">
+        <div class="hud hud-tl" aria-hidden="true"></div>
+        <div class="hud hud-tr" aria-hidden="true"></div>
+        <div class="hud hud-bl" aria-hidden="true"></div>
+        <div class="hud hud-br" aria-hidden="true"></div>
+
+        <div class="tp-bar" id="demoBar">
+          <span class="tp-logo">T</span>
+          <span class="tp-badge"><span class="tp-dot" id="demoDot"></span><span id="demoBadge">✨ Auto: Italian</span></span>
+          <span class="tp-sep"></span>
+          <span class="tp-toggle">● Auto-translate</span>
+          <span class="tp-btn">Translate ▾</span>
+        </div>
+
+        <div class="chat">
+          <div class="chat-hdr">
+            <span class="avatar">M</span>
+            <div><strong>Marco Rossi</strong><span>online</span></div>
+          </div>
+          <div class="chat-body" id="demoBody">
+            <div class="msg in">Ciao! Come va? Ci vediamo questa settimana?<time>10:41</time></div>
+            <div class="msg in">Ho trovato un posto nuovo per cena 🍝<time>10:42</time></div>
+          </div>
+          <div class="composer">
+            <div class="pill" id="demoPill" hidden>
+              <span class="spin"></span><span id="demoPillText">Translating to Italian…</span>
+            </div>
+            <div class="input" id="demoInput"><span class="txt" id="demoText"></span><span class="caret"></span></div>
+            <span class="send" aria-hidden="true">➤</span>
+          </div>
+        </div>
+
+        <div class="tracker" id="demoTracker" aria-hidden="true"><span>LANG ▸ IT</span></div>
+      </div>
+    </section>
+
+    <!-- MARQUEE -->
+    <section class="marquee" aria-label="Works where you chat">
+      <div class="marquee-track">
+        <span>WhatsApp Web</span><i>✦</i><span>Telegram Web</span><i>✦</i><span>Discord</span><i>✦</i><span>Slack</span><i>✦</i><span>Messenger</span><i>✦</i><span>Instagram DMs</span><i>✦</i><span>Live-chat widgets</span><i>✦</i><span>Any chatbox</span><i>✦</i>
+        <span aria-hidden="true">WhatsApp Web</span><i>✦</i><span aria-hidden="true">Telegram Web</span><i>✦</i><span aria-hidden="true">Discord</span><i>✦</i><span aria-hidden="true">Slack</span><i>✦</i><span aria-hidden="true">Messenger</span><i>✦</i><span aria-hidden="true">Instagram DMs</span><i>✦</i><span aria-hidden="true">Live-chat widgets</span><i>✦</i><span aria-hidden="true">Any chatbox</span><i>✦</i>
+      </div>
+    </section>
+
+    <!-- HOW -->
+    <section class="how" id="how">
+      <div class="section-head">
+        <p class="label">01 — How it works</p>
+        <h2>Pause.<br /><span class="grad">Translate.</span><br />Send.</h2>
+      </div>
+      <ol class="steps">
+        <li class="step reveal">
+          <span class="step-n">A</span>
+          <h3>It reads the room</h3>
+          <p>TPanel scans incoming messages on the page and works out your partner's language automatically. You'll see it live as <code>✨ Auto: Italian</code>.</p>
+        </li>
+        <li class="step reveal">
+          <span class="step-n">B</span>
+          <h3>You type, then pause</h3>
+          <p>Write in your own language. Stop for one second (adjustable from 0.5 s to 5 s) and your text is selected, with a small rolling loader above it.</p>
+        </li>
+        <li class="step reveal">
+          <span class="step-n">C</span>
+          <h3>Translated in place</h3>
+          <p>The text turns into their language right in the chatbox. Press <kbd>Enter</kbd> to send it. Changed your mind? Hit <b>Undo</b>, press <kbd>Esc</kbd> or just keep typing.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- PANEL -->
+    <section class="panel-sec" id="panel">
+      <div class="panel-copy">
+        <p class="label">02 — Top translating panel</p>
+        <h2>A translator that floats above every page.</h2>
+        <p>Press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> to bring it up. It shows the detected language, lets you rescan or override it, and opens into a two-way translator.</p>
+        <ul class="ticks">
+          <li><b>Auto-detect</b> the source language</li>
+          <li><b>Swap</b> directions with <code>⇄</code></li>
+          <li><b>Grab</b> selected text from the page</li>
+          <li><b>Copy</b> it, or <b>insert</b> it straight into the chat</li>
+        </ul>
+      </div>
+      <div class="panel-mock reveal" aria-hidden="true">
+        <div class="tp-bar big">
+          <span class="grip">⋮⋮</span>
+          <span class="tp-logo">T</span>
+          <span class="tp-badge"><span class="tp-dot"></span>✨ Auto: Spanish <span class="mini">↻</span></span>
+          <span class="tp-sep"></span>
+          <span class="tp-toggle">● Auto-translate</span>
+          <span class="tp-btn primary">Translate ▴</span>
+        </div>
+        <div class="drawer">
+          <div class="drawer-row">
+            <span class="sel">Auto-Detect</span><span class="swap">⇄</span><span class="sel">English</span>
+          </div>
+          <div class="cols">
+            <div class="ta">¿Podemos mover la reunión al jueves por la tarde?</div>
+            <div class="ta ro">Can we move the meeting to Thursday afternoon?</div>
+          </div>
+          <div class="drawer-foot">
+            <span class="hint">Detected: Spanish</span>
+            <span class="g">Grab selection</span><span class="g">Copy</span><span class="tp-btn primary">Insert in chat</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BENTO -->
+    <section class="bento" aria-label="Features">
+      <article class="tile tile-engines reveal">
+        <p class="label">Engines</p>
+        <h3>Free out of the box. Smarter if you want.</h3>
+        <ul class="engines">
+          <li><span>⚡</span> Google <small>default · no key</small></li>
+          <li><span>✨</span> Gemini <small>context-aware</small></li>
+          <li><span>🤖</span> OpenAI <small>your key</small></li>
+          <li><span>🔷</span> DeepL <small>your key</small></li>
+        </ul>
+      </article>
+      <article class="tile tile-langs reveal">
+        <p class="label">Languages</p>
+        <div class="lang-cloud" aria-label="Some supported languages">
+          <span>Italiano</span><span>Español</span><span>Français</span><span>Deutsch</span><span>日本語</span><span>한국어</span><span>العربية</span><span>Português</span><span>Русский</span><span>हिन्दी</span><span>简体中文</span><span>Türkçe</span><span>فارسی</span><span>Polski</span><span>Tiếng Việt</span><span>עברית</span>
+        </div>
+      </article>
+      <article class="tile tile-keys reveal">
+        <p class="label">Shortcuts</p>
+        <div class="keyrow"><span><kbd>Alt</kbd><kbd>Shift</kbd><kbd>T</kbd></span><em>Show / hide the top panel</em></div>
+        <div class="keyrow"><span><kbd>Alt</kbd><kbd>Shift</kbd><kbd>Y</kbd></span><em>Translate the chatbox now</em></div>
+      </article>
+      <article class="tile tile-ctrl reveal">
+        <p class="label">You're in control</p>
+        <h3>Per-site switch, adjustable pause, undo on every translation.</h3>
+      </article>
+    </section>
+
+    <!-- FILM -->
+    <section class="film" id="film">
+      <div class="section-head center">
+        <p class="label">03 — The film</p>
+        <h2>See it in 28 seconds.</h2>
+      </div>
+      <div class="film-frame reveal">
+        <video poster="assets/tpanel-film-poster.jpg" controls muted playsinline loop preload="metadata">
+          <source src="assets/tpanel-film.webm" type="video/webm" />
+          <source src="assets/tpanel-film.mp4" type="video/mp4" />
+        </video>
+      </div>
+    </section>
+
+    <!-- INSTALL -->
+    <section class="install" id="install">
+      <div class="section-head">
+        <p class="label">04 — Install</p>
+        <h2>Up and running<br />in under a minute.</h2>
+      </div>
+      <ol class="install-steps">
+        <li class="reveal"><span>1</span><p><a class="dl" href="https://github.com/AMIRAK-code/tpanel/releases/latest">Download the latest release ↓</a><br /><small>and unzip <code>tpanel-v1.0.0.zip</code></small></p></li>
+        <li class="reveal"><span>2</span><p>Open <code>chrome://extensions</code> and turn on <b>Developer mode</b><br /><small>or <code>edge://extensions</code> · <code>brave://extensions</code></small></p></li>
+        <li class="reveal"><span>3</span><p>Click <b>Load unpacked</b><br /><small>and pick the unzipped folder</small></p></li>
+      </ol>
+      <p class="install-note">On first install, TPanel opens a <b>Live Chat Playground</b> with Italian, Spanish, Japanese and French conversations so you can try it right away.</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-big" aria-hidden="true">TPanel</div>
+    <div class="foot-row">
+      <span>Live Chat Auto-Translator · v1.0.0</span>
+      <a href="https://github.com/AMIRAK-code/tpanel">GitHub ↗</a>
+      <span>MIT License</span>
+    </div>
+  </footer>
+</body>
+</html>

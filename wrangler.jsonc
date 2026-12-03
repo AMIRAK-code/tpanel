@@ -1,0 +1,14 @@
+{
+  // TPanel landing page — static-assets Cloudflare Worker.
+  // Deploy: npx wrangler deploy
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tpanel-landing",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./site"
+  },
+  "routes": [
+    { "pattern": "tpanel.assist365.app", "custom_domain": true }
+  ],
+  "workers_dev": false
+}

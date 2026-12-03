@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-tpanel-standalone="1">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TPanel — Live Chat Playground</title>
+  <link rel="icon" href="../assets/icon-32.png" />
+  <link rel="stylesheet" href="chat-playground.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="side-hdr">
+        <img src="../assets/icon-48.png" alt="" />
+        <div>
+          <strong>Chat Playground</strong>
+          <span>Try TPanel live</span>
+        </div>
+      </div>
+      <ul id="contacts" class="contacts"></ul>
+      <div class="side-help">
+        <p><b>How to try it</b></p>
+        <ol>
+          <li>Pick a contact — their messages are in another language.</li>
+          <li>Type your reply in <b>English</b> (or any language).</li>
+          <li>Stop typing for ~1 second — your text gets selected, a rolling loader appears, and it's translated in place.</li>
+          <li>Press <kbd>Enter</kbd> to send it (or <b>Undo</b>).</li>
+        </ol>
+        <p class="muted">Use the panel at the top for quick translations with auto-detect.</p>
+      </div>
+    </aside>
+
+    <main class="chat">
+      <div class="chat-hdr">
+        <div class="avatar" id="hdrAvatar"></div>
+        <div class="who">
+          <strong id="hdrName"></strong>
+          <span id="hdrMeta"></span>
+        </div>
+        <div class="hdr-actions">
+          <label class="muted small" for="partnerLang">Partner writes in</label>
+          <select id="partnerLang"></select>
+          <button id="simulate" class="btn">💬 Simulate new incoming message</button>
+        </div>
+      </div>
+      <div id="messages" class="messages" aria-live="polite"></div>
+      <div class="composer" id="composer"></div>
+    </main>
+  </div>
+
+  <script src="standalone-flag.js"></script>
+  <script src="../src/shared/languages.js"></script>
+  <script src="../src/shared/storage.js"></script>
+  <script src="../src/shared/lang-detect.js"></script>
+  <script src="../src/shared/chat-scanner.js"></script>
+  <script src="../src/background/translator.js"></script>
+  <script src="../src/content/text-replacer.js"></script>
+  <script src="../src/content/inline-overlay.js"></script>
+  <script src="../src/content/top-panel.js"></script>
+  <script src="../src/content/input-controller.js"></script>
+  <script src="../src/content/page-translator.js"></script>
+  <script src="chat-playground.js"></script>
+  <script src="../src/content/main.js"></script>
+</body>
+</html>

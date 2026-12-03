@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>TPanel</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="hdr">
+    <img src="../../assets/icon-48.png" alt="" class="logo" />
+    <div class="title">
+      <strong>TPanel</strong>
+      <span class="sub">Live Chat Auto-Translator</span>
+    </div>
+    <label class="switch" title="Enable TPanel everywhere">
+      <input type="checkbox" id="enabled" />
+      <span class="slider"></span>
+    </label>
+  </header>
+
+  <section class="card status">
+    <div class="status-row">
+      <span class="dot" id="statusDot"></span>
+      <div class="status-text">
+        <div id="statusMain">Checking this tab…</div>
+        <div class="muted" id="statusSample"></div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button id="translatePage" class="ghost">🌐 Translate page</button>
+      <button id="rescan" class="ghost">↻ Rescan</button>
+      <button id="togglePanel" class="ghost">▤ Top panel</button>
+      <button id="translateNow" class="ghost" title="Alt+Shift+Y">⚡ Translate input</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="row">
+      <div>
+        <div class="lbl">Auto-translate while typing</div>
+        <div class="muted">Select → translate → replace after you pause</div>
+      </div>
+      <label class="switch"><input type="checkbox" id="autoTranslateInput" /><span class="slider"></span></label>
+    </div>
+    <div class="row">
+      <div>
+        <div class="lbl">Selection translate bubble</div>
+        <div class="muted">Show 🌐 Translate when highlighting text on any page</div>
+      </div>
+      <label class="switch"><input type="checkbox" id="selectionTranslate" /><span class="slider"></span></label>
+    </div>
+    <div class="row">
+      <div>
+        <div class="lbl">Enabled on <span id="host">this site</span></div>
+      </div>
+      <label class="switch"><input type="checkbox" id="siteEnabled" /><span class="slider"></span></label>
+    </div>
+    <div class="field">
+      <div class="lbl-row"><span class="lbl">Typing pause before translating</span><span id="delayVal" class="pill">1.0s</span></div>
+      <input type="range" id="idleDelay" min="500" max="5000" step="250" />
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <span class="lbl">Translate my messages to</span>
+        <select id="target"></select>
+      </div>
+      <div class="field">
+        <span class="lbl">My language</span>
+        <select id="nativeLang"></select>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="field">
+      <span class="lbl">Translation engine</span>
+      <select id="engine">
+        <option value="google_free">⚡ Free Instant — Google (no key)</option>
+        <option value="gemini">✨ Gemini AI (context-aware)</option>
+        <option value="openai">🤖 OpenAI</option>
+        <option value="deepl">🔷 DeepL</option>
+      </select>
+    </div>
+    <div id="keyFields">
+      <div class="field" data-engine="gemini">
+        <span class="lbl">Gemini API key</span>
+        <input type="password" id="geminiApiKey" placeholder="AIza…" autocomplete="off" />
+        <input type="text" id="geminiModel" placeholder="gemini-2.5-flash" />
+      </div>
+      <div class="field" data-engine="openai">
+        <span class="lbl">OpenAI API key</span>
+        <input type="password" id="openaiApiKey" placeholder="sk-…" autocomplete="off" />
+        <input type="text" id="openaiModel" placeholder="gpt-4o-mini" />
+      </div>
+      <div class="field" data-engine="deepl">
+        <span class="lbl">DeepL API key <span class="muted">(Free keys end with :fx)</span></span>
+        <input type="password" id="deeplApiKey" placeholder="xxxxxxxx-xxxx-…:fx" autocomplete="off" />
+      </div>
+      <label class="check" data-engine="gemini openai deepl">
+        <input type="checkbox" id="fallbackToFree" /> Fall back to free engine on error
+      </label>
+    </div>
+    <div class="btn-row">
+      <button id="testEngine" class="ghost">Test engine</button>
+      <span id="testResult" class="muted small"></span>
+    </div>
+    <p class="muted small">API keys are stored only in this browser (chrome.storage.local).</p>
+  </section>
+
+  <button id="openPlayground" class="primary wide">💬 Open Live Chat Playground</button>
+  <p class="muted small center">Shortcuts: <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> panel · <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd> translate now</p>
+
+  <script src="../shared/languages.js"></script>
+  <script src="../shared/storage.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "tpanel-chat-translator",
+  "version": "1.0.0",
+  "description": "TPanel — Live Chat Auto-Translator browser extension (Manifest V3)",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/lang-detect.test.js tests/chat-scanner.test.js tests/input-controller.test.js tests/translator.test.js tests/page-translator.test.js tests/extension-integrity.test.js",
+    "icons": "python scripts/generate-icons.py"
+  },
+  "license": "MIT"
+}

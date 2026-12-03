@@ -1,0 +1,63 @@
+{
+  "manifest_version": 3,
+  "name": "TPanel — Live Chat Auto-Translator",
+  "short_name": "TPanel",
+  "version": "1.0.0",
+  "description": "Reads the chat screen, detects your partner's language, and auto-translates what you type after you pause. Includes a top translating panel with auto-detect.",
+  "permissions": ["storage", "activeTab"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "src/background/service-worker.js"
+  },
+  "icons": {
+    "16": "assets/icon-16.png",
+    "32": "assets/icon-32.png",
+    "48": "assets/icon-48.png",
+    "128": "assets/icon-128.png"
+  },
+  "action": {
+    "default_title": "TPanel — Live Chat Auto-Translator",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "assets/icon-16.png",
+      "32": "assets/icon-32.png",
+      "48": "assets/icon-48.png",
+      "128": "assets/icon-128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "all_frames": true,
+      "run_at": "document_idle",
+      "js": [
+        "src/shared/languages.js",
+        "src/shared/storage.js",
+        "src/shared/lang-detect.js",
+        "src/shared/chat-scanner.js",
+        "src/content/text-replacer.js",
+        "src/content/inline-overlay.js",
+        "src/content/top-panel.js",
+        "src/content/input-controller.js",
+        "src/content/page-translator.js",
+        "src/content/main.js"
+      ]
+    }
+  ],
+  "commands": {
+    "toggle-top-panel": {
+      "suggested_key": { "default": "Alt+Shift+T" },
+      "description": "Show / hide the TPanel top translating panel"
+    },
+    "translate-now": {
+      "suggested_key": { "default": "Alt+Shift+Y" },
+      "description": "Translate the focused chatbox now"
+    }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["assets/*.png"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
